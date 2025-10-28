@@ -1,0 +1,213 @@
+<div id="movimientos" class="section">
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">Registro de Movimiento de Stock</h2>
+            <button onclick="toggleFormularioMovimiento()" id="btnNuevoMovimiento"
+                class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold transition-colors flex items-center space-x-2">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd"
+                        d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                        clip-rule="evenodd" />
+                </svg>
+                <span>Nuevo Movimiento</span>
+            </button>
+        </div>
+
+        <form id="movimientoForm" class="hidden space-y-6">
+            <!-- Primera fila: Tipo de Movimiento, Tipo de Bien, Código del Bien, Destino -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de Movimiento</label>
+                    <select id="tipoMovimiento"
+                        class="w-full px-2 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                        required onchange="manejarCambioTipoMovimiento()">
+                        <option value="">Seleccionar</option>
+                        <option value="asignacion">Asignación</option>
+                        <option value="traslado">Traslado</option>
+                        <option value="mantenimiento">Mantenimiento</option>
+                        <option value="retorno">Retorno</option>
+                        <option value="baja">Baja</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tipo de Bien</label>
+                    <select id="tipoBienMovimiento"
+                        class="w-full px-2 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                        onchange="filtrarBienesPorTipo()">
+                        <option value="">Seleccionar</option>
+                        <option value="mobiliario">Mobiliario</option>
+                        <option value="computo">Equipos de Cómputo</option>
+                        <option value="electrodomesticos">Electrodomésticos</option>
+                        <option value="vehiculos">Vehículos</option>
+                        <option value="otros">Otros</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Código del Bien</label>
+                    <div class="relative">
+                        <input type="text" id="codigoBienInput"
+                            class="w-full px-2 py-2.5 pr-8 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                            placeholder="Código del bien" required autocomplete="off">
+                        <button type="button" onclick="toggleListaBienes()"
+                            class="absolute inset-y-0 right-0 pr-2 flex items-center">
+                            <svg class="w-3 h-3 text-gray-400 hover:text-gray-600" fill="currentColor"
+                                viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                        </button>
+
+                        <!-- Lista desplegable de bienes -->
+                        <div id="listaBienes"
+                            class="hidden absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                            <div id="opcionesBienes" class="divide-y divide-gray-100">
+                                <!-- Las opciones se cargarán dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Destino</label>
+
+                    <!-- Selector de Provincia -->
+                    <div class="mb-3">
+                        <label class="block text-xs font-medium text-gray-600 mb-1">1. Provincia</label>
+                        <select id="provinciaDestino"
+                            class="w-full px-2 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                            onchange="cargarDistritos()">
+                            <option value="">Seleccionar provincia</option>
+                        </select>
+                    </div>
+
+                    <!-- Selector de Distrito -->
+                    <div class="mb-3">
+                        <label class="block text-xs font-medium text-gray-600 mb-1">2. Distrito</label>
+                        <select id="distritoDestino"
+                            class="w-full px-2 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                            disabled onchange="cargarJuzgados()">
+                            <option value="">Seleccionar distrito</option>
+                        </select>
+                    </div>
+
+                    <!-- Selector de Juzgado -->
+                    <div class="mb-3">
+                        <label class="block text-xs font-medium text-gray-600 mb-1">3. Juzgado</label>
+                        <select id="juzgadoDestino"
+                            class="w-full px-2 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-sm"
+                            disabled onchange="mostrarDetallesJuzgado()" required>
+                            <option value="">Seleccionar juzgado</option>
+                        </select>
+                    </div>
+
+                    <!-- Panel de Detalles del Juzgado -->
+                    <div id="detallesJuzgado" class="hidden mt-3 p-3 bg-orange-50 border border-orange-200 rounded-lg">
+                        <h5 class="text-sm font-semibold text-orange-800 mb-2">📍 Detalles del Juzgado
+                            Seleccionado</h5>
+                        <div class="text-sm text-orange-700 space-y-1">
+                            <p><strong>Nombre:</strong> <span id="detalleNombre">-</span></p>
+                            <p><strong>Encargado:</strong> <span id="detalleEncargado">-</span></p>
+                            <p><strong>Dirección:</strong> <span id="detalleDireccion">-</span></p>
+                            <p><strong>Horario:</strong> <span id="detalleHorario">-</span></p>
+                            <p><strong>Teléfono:</strong> <span id="detalleTelefono">-</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información del bien seleccionado -->
+            <div id="infoBienSeleccionado" class="hidden p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <div class="flex items-start space-x-3">
+                    <svg class="w-5 h-5 text-blue-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 011-1 1 1 0 110 2 1 1 0 01-1-1zm-1 4a1 1 0 112 0v4a1 1 0 11-2 0v-4z"
+                            clip-rule="evenodd" />
+                    </svg>
+                    <div class="flex-1">
+                        <h4 class="text-sm font-medium text-blue-800" id="bienSeleccionadoTitulo">Bien
+                            Seleccionado</h4>
+                        <div class="mt-1 text-sm text-blue-700">
+                            <p><strong>Descripción:</strong> <span id="bienSeleccionadoDescripcion">-</span>
+                            </p>
+                            <p><strong>Categoría:</strong> <span id="bienSeleccionadoCategoria">-</span></p>
+                            <p><strong>Ubicación Actual:</strong> <span id="bienSeleccionadoUbicacion">-</span>
+                            </p>
+                            <p><strong>Estado:</strong> <span id="bienSeleccionadoEstado">-</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Segunda fila: Usuario que Registra y Persona que Recibe (condicional) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Usuario que Registra</label>
+                    <input type="text" id="responsableMovimiento"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent bg-gray-50"
+                        readonly>
+                </div>
+                <div id="campoPersonaRecibe" class="hidden">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Persona que Recibe el
+                        Bien</label>
+                    <input type="text" id="personaRecibe"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                        placeholder="Nombre de quien recibe el bien">
+                </div>
+            </div>
+            <!-- Observaciones -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Observaciones</label>
+                <textarea id="observacionesMovimiento"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                    rows="3" placeholder="Observaciones del movimiento"></textarea>
+            </div>
+
+            <!-- Botones -->
+            <div class="flex justify-end space-x-4">
+                <button type="button" onclick="toggleFormularioMovimiento()"
+                    class="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors">
+                    Cancelar
+                </button>
+                <button type="button" onclick="limpiarFormularioMovimiento()"
+                    class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                    Limpiar
+                </button>
+                <button type="submit"
+                    class="px-6 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors font-semibold">
+                    Registrar Movimiento
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Historial de Movimientos</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full table-auto">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Fecha</th>
+                        <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Código Patrimonial</th>
+                        <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Bien</th>
+                        <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Tipo</th>
+                        <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Origen</th>
+                        <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Destino</th>
+                        <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Usuario que lo registra</th>
+                        <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Persona que Recibe</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaMovimientos" class="bg-white divide-y divide-gray-200">
+                    <!-- Los datos se cargarán dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
